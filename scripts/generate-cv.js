@@ -468,9 +468,11 @@ function renderLabelledLine(label, items) {
  * @param data Resume data, for cv.includeGpa and cv.coursework
  * @return LaTeX for the school, degree, GPA, honors, scholarships, and coursework
  */
-function renderEducation(education, data) {
+function renderEducation(education, data, showOrganizations = true) {
     const includeGpa = data.cv.includeGpa === true;
-    const date = education.graduationDate ? escapeLatex(education.graduationDate) : '';
+    const date = education.graduationDate
+        ? escapeLatex(formatDateRange(education.graduationDate))
+        : '';
     const degree = joinParts(
         [`\\textbf{${escapeLatex(education.degree)}}`, escapeLatex(education.minor ?? '')],
         ', '
@@ -480,7 +482,7 @@ function renderEducation(education, data) {
     const coursework = cvCourseGroups(education, data).map(
         ({ label, names }) => `\\textbf{${escapeLatex(label)}:} ${renderList(names)}`
     );
-    const organizations = educationOrganizations(data).map((entry) =>
+    const organizations = (showOrganizations ? educationOrganizations(data) : []).map((entry) =>
         linked(entry.cvTitle ?? entry.name, entry.url)
     );
 
@@ -555,7 +557,9 @@ const C_RENDERERS = {
             .join(' \\\\\n'),
     education: (data) =>
         cvEducation(data)
-            .map((entry) => renderEducation(entry, data))
+            .map((entry, index, entries) =>
+                renderEducation(entry, data, index === entries.length - 1)
+            )
             .join('\n\\entrygap\n'),
     certifications: (data) => onCv(data.certifications).map(renderCertification).join(' \\\\\n'),
     organizations: (data) => ownOrganizations(data).map(renderOrganization).join('\n'),
@@ -646,14 +650,17 @@ export function expectedText(data) {
                 ...cvBullets(entry),
             ]),
         skills: () => cvSkillGroups(data).flatMap(({ label, items }) => [label, ...items]),
+        // The Organizations line prints once, under the last education entry.
         education: () =>
-            cvEducation(data).flatMap((entry) => [
+            cvEducation(data).flatMap((entry, index, entries) => [
                 entry.institution,
                 entry.degree,
                 ...(entry.cvHonors ?? entry.honors ?? []),
                 ...(entry.cvScholarships ?? entry.scholarships ?? []),
                 ...cvCourseGroups(entry, data).flatMap(({ label, names }) => [label, ...names]),
-                ...educationOrganizations(data).map((org) => org.cvTitle ?? org.name),
+                ...(index === entries.length - 1
+                    ? educationOrganizations(data).map((org) => org.cvTitle ?? org.name)
+                    : []),
             ]),
         certifications: () =>
             onCv(data.certifications).flatMap((entry) => [entry.name, entry.organization]),

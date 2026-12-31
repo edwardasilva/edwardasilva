@@ -2,11 +2,11 @@
   "name": "edwardasilva.com",
   "license": "UNLICENSED",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "prettier": "./.lint/.prettierrc.json",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run build:thumbs && npm run build:resume && astro build",
+    "build": "npm run build:thumbs && npm run build:resume && astro build && npm run check:private-output",
     "build:thumbs": "node scripts/generate-pdf-thumbs.js",
     "build:resume": "node scripts/build-resume.js",
     "build:cv": "node scripts/build-cv.js",
@@ -34,7 +34,8 @@
     "info:save": "node scripts/information.js save",
     "all": "node scripts/run-all.js",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check:private-output": "node scripts/check-private-output.js"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.10",

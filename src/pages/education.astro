@@ -5,7 +5,7 @@
  *
  * Author: Edward Silva
  * Creation Date: 16 March, 2026
- * Last Update: 08 November, 2026
+ * Last Update: 31 December, 2026
  *
  * The degree, which classes produced which projects, honors, and certifications. Each list is a
  * ledger, the same rows as the coursework page.
@@ -36,6 +36,7 @@ import {
     getProjectHref,
     primaryEducation,
     visibleCertifications,
+    visibleEducation,
     visibleProjects,
 } from '../data/resume';
 import { jsonLdHeadTag } from '../data/structured-data';
@@ -63,6 +64,15 @@ function splitDetail(text: string): { name: string; detail?: string } {
     return match ? { name: match[1], detail: match[2] } : { name: text };
 }
 
+/**
+ * @brief Checks whether an education entry is a degree still under way
+ * @param education Education entry
+ * @return True when its date ends in Present, such as Spring 2027-Present
+ */
+function isCurrent(education: { graduationDate: string }): boolean {
+    return /\bPresent$/.test(education.graduationDate ?? '');
+}
+
 const honors = [...(primaryEducation?.honors ?? []), ...(primaryEducation?.scholarships ?? [])].map(
     splitDetail
 );
@@ -88,15 +98,22 @@ const head = primaryEducation
 ---
 
 <StarlightPage frontmatter={{ title: 'Education', description, head, tableOfContents: false }}>
-    {primaryEducation && (
+    {visibleEducation.map((education) => (
         <p class="es-lede">
-            {primaryEducation.degree}
-            {primaryEducation.minor && `, ${primaryEducation.minor}`},{' '}
-            <ExternalLink href={primaryEducation.url}>{primaryEducation.institution}</ExternalLink>,{' '}
-            {primaryEducation.location}. Graduated {primaryEducation.graduationDate}
-            {primaryEducation.gpa && ` with a ${primaryEducation.gpa} GPA`}.
+            {education.degree}
+            {education.minor && `, ${education.minor}`},{' '}
+            {education.url ? (
+                <ExternalLink href={education.url}>{education.institution}</ExternalLink>
+            ) : (
+                education.institution
+            )}
+            , {education.location}.{' '}
+            {isCurrent(education)
+                ? education.graduationDate
+                : `Graduated ${education.graduationDate}`}
+            {education.gpa && ` with a ${education.gpa} GPA`}.
         </p>
-    )}
+    ))}
 
     <h2>Courses behind the projects</h2>
     <div class="es-ledger not-content">

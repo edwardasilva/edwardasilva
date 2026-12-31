@@ -36,6 +36,8 @@ public/cv/*
 public/vendor/
 public/assets/
 previousjobs/
+benched/
+story/
 
 # LaTeX compilation artifacts (from resume generation)
 *.aux

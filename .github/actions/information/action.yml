@@ -3,7 +3,7 @@
 #
 # Author: Edward Silva
 # Creation Date: 08 November, 2026
-# Last Update: 08 November, 2026
+# Last Update: 31 December, 2026
 #
 # Checks out resume-data.json from the private information submodule, at the exact commit this
 # repo points at, and checks that the file parses. CI and the deploy both use it.
@@ -67,7 +67,13 @@ runs:
 
         python3 - <<'PY'
         import json
+        import os
         import sys
+
+        entries = sorted(e for e in os.listdir("information") if e != ".git")
+        if entries != ["resume-data.json"]:
+          print(f"::error::information/ must contain only resume-data.json, found: {', '.join(entries)}")
+          sys.exit(1)
 
         path = "information/resume-data.json"
         try:
