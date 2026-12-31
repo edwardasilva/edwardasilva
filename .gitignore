@@ -138,7 +138,6 @@ $RECYCLE.BIN/
 # AI agent & local assistant directories / state
 .agents/
 .gemini/
-.claude/
 .copilot/
 .cursor/
 
