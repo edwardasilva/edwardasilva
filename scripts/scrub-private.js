@@ -4,7 +4,7 @@
  *
  * Author: Edward Silva
  * Creation Date: 24 October, 2026
- * Last Update: 12 November, 2026
+ * Last Update: 31 December, 2026
  *
  * Keeps local AI instructions and resume source off GitHub. .gitignore already
  * skips them on add. This script removes them from the index during commit and
@@ -52,6 +52,8 @@ const PRIVATE_DIR_NAMES = new Set([
     '.copilot',
     '.cursor',
     'previousjobs',
+    'benched',
+    'story',
 ]);
 
 /**
