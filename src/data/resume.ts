@@ -238,6 +238,7 @@ function normalizeEducation(education: Education): Education {
         ...education,
         honors: filledList(education.honors).map(dashRange),
         scholarships: filledList(education.scholarships).map(dashRange),
+        graduationDate: dashRange(education.graduationDate),
         courses: Object.fromEntries(
             Object.entries(education.courses ?? {}).map(([category, courses]) => [
                 category,
@@ -417,7 +418,24 @@ export const resume: ResumeData = {
     site: requireSite(C_RAW_RESUME.site),
 };
 
-export const primaryEducation: Education | undefined = resume.education[0];
+/**
+ * @brief Checks whether an education entry is a degree still under way
+ * @param education Education entry
+ * @return True when its date ends in Present, such as Spring 2027 - Present
+ */
+function isCurrentEducation(education: Education): boolean {
+    return /\bPresent$/.test(education.graduationDate ?? '');
+}
+
+// The degree the coursework, honors, and alumniOf data describe: the first one already earned.
+// A degree still under way can sit above it in the list.
+export const primaryEducation: Education | undefined =
+    resume.education.find((education) => !isCurrentEducation(education)) ?? resume.education[0];
+
+// Every education entry the site shows, in data order, so a degree under way lists above the earned one.
+export const visibleEducation = resume.education.filter((education) =>
+    isVisibleOnSite(education.Visibility)
+);
 export const visibleExperiences = resume.experiences.filter((entry) =>
     isVisibleOnSite(entry.Visibility)
 );
