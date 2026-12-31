@@ -328,7 +328,9 @@ function renderProject(project) {
  * @return LaTeX lines for the school and degree
  */
 function renderEducation(education) {
-    const date = education.graduationDate ? escapeLatex(education.graduationDate) : '';
+    const date = education.graduationDate
+        ? escapeLatex(formatDateRange(education.graduationDate))
+        : '';
     const degree = `\\textbf{${escapeLatex(education.degree)}}`;
     const degreeLine = education.minor
         ? `${degree}, ${escapeLatex(education.minor)}`
@@ -391,21 +393,21 @@ function generateBody(data) {
     const name = escapeLatex(data.personal.name);
     const skills = collectSkills(data).map(escapeLatex);
     const educations = resumeEducation(data);
-    const primaryEducation = educations[0];
     const coursework = courseworkNames(collectCourses(data)).join(', ');
     const profile = profileText(data);
     const pdfKeywords = [
         name,
         ...skills,
-        ...[
-            primaryEducation?.institution,
-            primaryEducation?.degree,
-            primaryEducation?.specialization,
-            data.personal.citizenship,
-        ]
-            .filter(Boolean)
-            .map(escapeLatex),
-    ].join(', ');
+        ...educations.flatMap((education) => [
+            education.institution,
+            education.degree,
+            education.specialization,
+        ]),
+        data.personal.citizenship,
+    ]
+        .filter(Boolean)
+        .map(escapeLatex)
+        .join(', ');
 
     return [
         `\\hypersetup{pdftitle={${name} - Resume}, pdfauthor={${name}}, pdfsubject={Resume}, pdfkeywords={${pdfKeywords}}}`,
