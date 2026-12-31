@@ -3,7 +3,7 @@
 #
 # Author: Edward Silva
 # Creation Date: 01 November, 2026
-# Last Update: 14 November, 2026
+# Last Update: 31 December, 2026
 #
 # Builds the site and deploys it to Cloudflare Pages: main to the dev site, a version tag to
 # edwardasilva.com.
@@ -19,7 +19,7 @@ name: Deploy to Cloudflare Pages
 # A version tag, such as vX.Y.Z, deploys edwardasilva.com and creates its GitHub release. Edward
 # cuts a tag only when he says so.
 # A manual run can deploy dev from any ref. A manual production run must start from a release
-# tag on main, such as --ref vX.Y.Z.
+# tag on main or on the release branch (with a tree matching main), such as --ref vX.Y.Z.
 on:
   push:
     branches: [main]
@@ -59,9 +59,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Production deploys only from a vX.Y.Z tag whose commit is on main, so a branch or an
-      # unmerged tagged commit cannot reach edwardasilva.com.
-      - name: Production only from a release tag on main
+      # Production deploys only from a vX.Y.Z tag whose commit is on main, or on the release
+      # branch with a tree that matches main, so an unmerged tagged commit cannot reach
+      # edwardasilva.com.
+      - name: Production only from a release tag on main or the release branch
         if: env.TARGET == 'production'
         env:
           REF: ${{ github.ref }}
@@ -71,11 +72,16 @@ jobs:
             echo "::error::Production deploys only from a vX.Y.Z tag. This run is on $REF."
             exit 1
           fi
-          git fetch --no-tags origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::The tagged commit $GITHUB_SHA is not on main."
-            exit 1
+          git fetch --no-tags origin main release
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            exit 0
           fi
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/release && \
+            [[ "$(git rev-parse "$GITHUB_SHA^{tree}")" == "$(git rev-parse "origin/main^{tree}")" ]]; then
+            exit 0
+          fi
+          echo "::error::The tagged commit $GITHUB_SHA is neither on main nor on release with a tree matching main."
+          exit 1
 
       # resume-data.json stays off this public repo. It lives in information/, a submodule that points
       # at the private repo edwardasilva/information. INFORMATION_REPO_KEY is the private half of a
